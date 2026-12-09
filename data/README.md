@@ -70,6 +70,13 @@ table (`sku_id`, `period`, `qty`); values are not modified.
 | | `q2.5` … `q97.5` | float | units | Pooled split-conformal quantile forecasts (levels 50/80/95 %). |
 | | `ae_s`, `err_s`, `pinball_s`, `cov50`, `cov80`, `cov95` | float | — | Scaled absolute error, scaled bias, scaled pinball, interval coverage. |
 | `processed/forecasts.parquet` | `sku_id`, `period`, `h`, `method`, `group`, `yhat`, `q2.5` … `q97.5` | | units | Next 3 months per SKU with the method selected for its group (input to Step 3.5 and the app). |
+| `processed/policy.parquet` | `sku_id`, `policy`, `level` | str / str / float | units | Recommended policy per Car Parts SKU (`make evaluate`): `RS` (monthly review, order up to `level`) or `sS` (reorder when inventory position ≤ `level`); `order_up_to` = S; `level` 0 (`RS`) or −1 (`sS`) means no stock. |
+| `processed/policy.parquet` | `on_hand_avg`, `demand_yr`, `lost_yr`, `orders_yr`, `fill` | float | units, units/yr, share | Simulated average stock, yearly demand, lost units, orders and fill rate. |
+| `processed/policy.parquet` | `inventory_value`, `holding_cost`, `stockout_cost`, `total_cost` | float | currency/yr | Synthetic-cost valuation (see `reports/inventory_policy.md`). |
+| `processed/policy.parquet` | `target`, `met`, `at_grid_top`, `baseline_s`, `baseline_S`, `baseline_fill`, `baseline_cost` | float / bool | — | Fill target, whether it is met, grid-edge flag and the normal safety-stock baseline. |
+| `processed/policy_grid.parquet` | `sku_id`, `kind`, `policy`, `level` + the simulated and cost columns above | | | Every simulated level (`grid_RS`, `grid_sS`) and baseline (`baseline`, `baseline@<target>`) per SKU. |
+| `processed/frontier.parquet` | `target`, `strategy` + portfolio totals | | | Simulated efficient frontier: one fill target for every SKU, optimised vs normal baseline. |
+| `processed/frontier_out_of_sample.parquet` | `target`, `strategy`, `simulated fill`, `real fill`, `real …` | | | Policies chosen on history up to 2000-12, then run on the real demand of 2001-01 … 2002-03. |
 | `app/demo.parquet` | `asset_id` | str | — | Template demo asset identifier (replaced in Step 3.6). |
 | `app/demo.parquet` | `period` | datetime | month | First day of the month. |
 | `app/demo.parquet` | `value` | float | units | Seeded synthetic value, ≥ 0. |

@@ -6,7 +6,13 @@ import argparse
 import logging
 from collections.abc import Callable
 
-from parts_planner import classify, evaluation, forecast, ingest, synth
+from parts_planner import classify, evaluation, forecast, ingest, inventory, synth
+
+
+def run_evaluate() -> None:
+    """Score the forecast backtest, then recommend inventory policies."""
+    evaluation.run()
+    inventory.run()
 
 
 def run_data() -> None:
@@ -19,7 +25,7 @@ STAGES: dict[str, Callable[[], object]] = {
     "data": run_data,
     "features": classify.run,
     "train": forecast.run,
-    "evaluate": evaluation.run,
+    "evaluate": run_evaluate,
 }
 
 
