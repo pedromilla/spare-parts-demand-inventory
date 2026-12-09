@@ -23,6 +23,7 @@ dependencies = [
 [project.optional-dependencies]
 # Offline pipeline deps (download, features, training). Never installed by the app.
 pipeline = [
+    "scipy==1.17.1",
     "truststore==0.10.5",
 ]
 dev = [
@@ -39,6 +40,7 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+allowed-confusables = ["α", "β", "ρ", "–"]  # used on purpose in report text
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

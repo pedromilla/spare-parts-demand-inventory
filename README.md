@@ -27,6 +27,7 @@ seconds to wake up after a period without traffic.
 | Dataset | Source | License |
 |---|---|---|
 | Car Parts Dataset (without Missing Values), v2: 2674 monthly series, 1998-01 to 2002-03 | [Zenodo, DOI 10.5281/zenodo.4656021](https://doi.org/10.5281/zenodo.4656021) (Godahewa et al., 2020; from R package expsmooth, Hyndman 2015) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Synthetic SKU master and calibrated synthetic demand (generated, seed 42) | [`src/parts_planner/synth.py`](src/parts_planner/synth.py); validation in [`reports/synthetic_validation.md`](reports/synthetic_validation.md) | CC BY 4.0 (calibrated on Car Parts; same attribution) |
 
 Raw data is not stored in git: `make data` downloads it and verifies its SHA256.
 Details, checksums and data dictionary: [`data/README.md`](data/README.md).

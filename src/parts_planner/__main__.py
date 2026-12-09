@@ -6,10 +6,17 @@ import argparse
 import logging
 from collections.abc import Callable
 
-from parts_planner import ingest, pipeline
+from parts_planner import ingest, pipeline, synth
+
+
+def run_data() -> None:
+    """Ingest the real data, then generate and validate the synthetic data."""
+    ingest.run()
+    synth.run()
+
 
 STAGES: dict[str, Callable[[], object]] = {
-    "data": ingest.run,
+    "data": run_data,
     "features": pipeline.run_features,
     "train": pipeline.run_train,
     "evaluate": pipeline.run_evaluate,

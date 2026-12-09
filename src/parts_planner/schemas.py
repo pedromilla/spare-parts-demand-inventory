@@ -28,3 +28,17 @@ DEMAND_SCHEMA = pa.DataFrameSchema(
     strict=True,
     coerce=False,
 )
+
+# Synthetic SKU master (assumed distributions; see src/parts_planner/synth.py).
+SKU_MASTER_SCHEMA = pa.DataFrameSchema(
+    {
+        "sku_id": pa.Column(str, pa.Check.str_length(min_value=1), unique=True),
+        "unit_cost": pa.Column(float, pa.Check.gt(0)),
+        "criticality": pa.Column(str, pa.Check.isin(["A", "B", "C"])),
+        "lead_time_mean_d": pa.Column(float, pa.Check.gt(0)),
+        "lead_time_cv": pa.Column(float, [pa.Check.gt(0), pa.Check.le(1)]),
+        "moq": pa.Column("int64", pa.Check.ge(1)),
+    },
+    strict=True,
+    coerce=False,
+)
