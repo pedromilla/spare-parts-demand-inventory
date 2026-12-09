@@ -48,18 +48,3 @@ def write_demo_app_data() -> Path:
     df.to_parquet(out, index=False)
     log.info("wrote %s shape=%s", out.name, df.shape)
     return out
-
-
-def _not_implemented(stage: str) -> None:
-    """Log that a stage still has to be implemented in the project."""
-    log.warning("stage '%s' is not implemented in the template", stage)
-
-
-def run_train() -> None:
-    """Train models and baselines."""
-    _not_implemented("train")
-
-
-def run_evaluate() -> None:
-    """Evaluate models against the baseline and write app artifacts."""
-    _not_implemented("evaluate")

@@ -40,6 +40,13 @@ def test_write_demo_app_data_roundtrip(tmp_path, monkeypatch) -> None:
     pd.testing.assert_frame_equal(pipeline.load_app_data(out), pipeline.make_demo_data())
 
 
-def test_cli_runs_stub_stage() -> None:
-    """CLI accepts a known stage and returns 0."""
-    assert main(["train"]) == 0
+def test_cli_maps_every_make_stage(monkeypatch) -> None:
+    """Every Makefile stage is a CLI stage; the CLI runs the mapped function."""
+    from parts_planner import __main__ as cli
+
+    assert set(cli.STAGES) == {"data", "features", "train", "evaluate"}
+    calls = []
+    monkeypatch.setitem(cli.STAGES, "train", lambda: calls.append("train"))
+    assert main(["train"]) == 0 and calls == ["train"]
+    with pytest.raises(SystemExit):
+        main(["unknown"])

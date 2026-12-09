@@ -63,6 +63,13 @@ table (`sku_id`, `period`, `qty`); values are not modified.
 | | `demand_class` | str | — | `sb_class`, replaced by `inactive` when the flag is set. |
 | | `abc_class`, `segment` | str | — | ABC by annual value (80 / 95 % cumulative cuts); `segment` = `<abc>-<demand_class>`. |
 | | `as_of` | str | month | Last month used (no information after it). |
+| `processed/backtest_raw.parquet` | `sku_id`, `cutoff`, `period`, `h`, `method` | str / int | — | Rolling-origin forecasts (`make train`): 18 cutoffs, horizons 1–3, 7 methods. |
+| | `y`, `yhat` | float | units | Actual and forecast (clipped at 0). |
+| `processed/forecast_raw.parquet` | as above | | | Every method fitted on all months; `y` is empty. |
+| `processed/backtest_scored.parquet` | `scale`, `scale_eff`, `demand_class`, `group` | float / str | — | MASE scale and class as of each cutoff (`make evaluate`). |
+| | `q2.5` … `q97.5` | float | units | Pooled split-conformal quantile forecasts (levels 50/80/95 %). |
+| | `ae_s`, `err_s`, `pinball_s`, `cov50`, `cov80`, `cov95` | float | — | Scaled absolute error, scaled bias, scaled pinball, interval coverage. |
+| `processed/forecasts.parquet` | `sku_id`, `period`, `h`, `method`, `group`, `yhat`, `q2.5` … `q97.5` | | units | Next 3 months per SKU with the method selected for its group (input to Step 3.5 and the app). |
 | `app/demo.parquet` | `asset_id` | str | — | Template demo asset identifier (replaced in Step 3.6). |
 | `app/demo.parquet` | `period` | datetime | month | First day of the month. |
 | `app/demo.parquet` | `value` | float | units | Seeded synthetic value, ≥ 0. |

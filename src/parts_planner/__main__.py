@@ -6,7 +6,7 @@ import argparse
 import logging
 from collections.abc import Callable
 
-from parts_planner import classify, ingest, pipeline, synth
+from parts_planner import classify, evaluation, forecast, ingest, synth
 
 
 def run_data() -> None:
@@ -18,8 +18,8 @@ def run_data() -> None:
 STAGES: dict[str, Callable[[], object]] = {
     "data": run_data,
     "features": classify.run,
-    "train": pipeline.run_train,
-    "evaluate": pipeline.run_evaluate,
+    "train": forecast.run,
+    "evaluate": evaluation.run,
 }
 
 
