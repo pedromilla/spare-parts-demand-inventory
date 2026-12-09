@@ -10,6 +10,7 @@ import pandas as pd
 from scipy import stats as sps
 
 from parts_planner.intermittency import demand_matrix, demand_sizes, series_stats
+from parts_planner.markdown import md_table
 from parts_planner.numpy_methods import ALPHA, BETA, METHODS, mase_last_months
 
 if TYPE_CHECKING:
@@ -86,24 +87,6 @@ def quantiles(demand: pd.DataFrame) -> pd.DataFrame:
     qs = [0.05, 0.25, 0.5, 0.75, 0.95]
     samples = _samples(demand)
     return pd.DataFrame({k: np.quantile(samples[k], qs) for k in KS_STATS}, index=qs).T
-
-
-def _fmt(value: object) -> str:
-    if isinstance(value, bool | np.bool_):
-        return "yes" if value else "**no**"
-    if isinstance(value, float | np.floating):
-        return f"{value:.3g}" if abs(value) < 1e-3 and value != 0 else f"{value:.3f}"
-    return str(value)
-
-
-def md_table(df: pd.DataFrame, index_name: str | None = None) -> str:
-    """Render a DataFrame as a GitHub Markdown table (no extra dependency)."""
-    cols = ([index_name] if index_name else []) + [str(c) for c in df.columns]
-    lines = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
-    for idx, row in df.astype(object).iterrows():  # keep ints as ints
-        cells = ([str(idx)] if index_name else []) + [_fmt(v) for v in row.tolist()]
-        lines.append("| " + " | ".join(cells) + " |")
-    return "\n".join(lines)
 
 
 def validation_report(

@@ -54,6 +54,15 @@ table (`sku_id`, `period`, `qty`); values are not modified.
 | | `lead_time_mean_d` | float | days | Mean supplier lead time. |
 | | `lead_time_cv` | float | — | Lead-time coefficient of variation; lead times are lognormal with this mean and CV. |
 | | `moq` | int64 | units | Minimum order quantity (≥ 1). |
+| `processed/classification.parquet` | `sku_id`, `dataset` | str | — | SKU and source (`carparts` or `synthetic`); built by `make features`. |
+| | `n_periods`, `n_demands` | int64 | months | Observed months and months with demand, up to `as_of`. |
+| | `adi`, `cv2`, `zero_share`, `mean_size` | float | — | Intermittency statistics (`src/parts_planner/intermittency.py`); ADI follows the Croston convention. |
+| | `annual_qty`, `annual_value` | float | units, currency | 12 × mean monthly units over the last 12 months (× unit cost). |
+| | `sb_class` | str | — | Syntetos-Boylan class (ADI 1.32, CV² 0.49), or `insufficient` with < 2 demands. |
+| | `inactive` | bool | — | No demand in the last 12 months. |
+| | `demand_class` | str | — | `sb_class`, replaced by `inactive` when the flag is set. |
+| | `abc_class`, `segment` | str | — | ABC by annual value (80 / 95 % cumulative cuts); `segment` = `<abc>-<demand_class>`. |
+| | `as_of` | str | month | Last month used (no information after it). |
 | `app/demo.parquet` | `asset_id` | str | — | Template demo asset identifier (replaced in Step 3.6). |
 | `app/demo.parquet` | `period` | datetime | month | First day of the month. |
 | `app/demo.parquet` | `value` | float | units | Seeded synthetic value, ≥ 0. |

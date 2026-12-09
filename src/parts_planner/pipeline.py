@@ -55,11 +55,6 @@ def _not_implemented(stage: str) -> None:
     log.warning("stage '%s' is not implemented in the template", stage)
 
 
-def run_features() -> None:
-    """Build features using past information only."""
-    _not_implemented("features")
-
-
 def run_train() -> None:
     """Train models and baselines."""
     _not_implemented("train")

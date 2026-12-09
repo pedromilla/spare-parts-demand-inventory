@@ -42,3 +42,26 @@ SKU_MASTER_SCHEMA = pa.DataFrameSchema(
     strict=True,
     coerce=False,
 )
+
+DEMAND_CLASSES = ["smooth", "erratic", "intermittent", "lumpy", "insufficient"]
+CLASSIFICATION_SCHEMA = pa.DataFrameSchema(
+    {
+        "sku_id": pa.Column(str, unique=True),
+        "n_periods": pa.Column("int64", pa.Check.ge(1)),
+        "n_demands": pa.Column("int64", pa.Check.ge(0)),
+        "zero_share": pa.Column(float, pa.Check.in_range(0, 1)),
+        "adi": pa.Column(float, pa.Check.ge(1), nullable=True),
+        "cv2": pa.Column(float, pa.Check.ge(0), nullable=True),
+        "mean_size": pa.Column(float, pa.Check.gt(0), nullable=True),
+        "annual_qty": pa.Column(float, pa.Check.ge(0)),
+        "annual_value": pa.Column(float, pa.Check.ge(0)),
+        "sb_class": pa.Column(str, pa.Check.isin(DEMAND_CLASSES)),
+        "inactive": pa.Column(bool),
+        "demand_class": pa.Column(str, pa.Check.isin([*DEMAND_CLASSES, "inactive"])),
+        "abc_class": pa.Column(str, pa.Check.isin(["A", "B", "C"])),
+        "segment": pa.Column(str, pa.Check.str_matches(r"^[ABC]-[a-z]+$")),
+        "as_of": pa.Column(str, pa.Check.str_matches(PERIOD_REGEX)),
+    },
+    strict=True,
+    coerce=False,
+)

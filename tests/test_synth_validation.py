@@ -6,6 +6,7 @@ import pandas as pd
 import pytest
 
 from parts_planner import synth_validation as sv
+from parts_planner.markdown import md_table
 from tests.conftest import make_toy_demand
 
 
@@ -45,6 +46,6 @@ def test_yearly_occurrence() -> None:
 def test_md_table_keeps_integers_and_flags() -> None:
     """Integers stay integers; failing flags are bold."""
     df = pd.DataFrame({"rank": [1, 2], "D": [0.05, 0.2], "pass": [True, False]}, index=["a", "b"])
-    text = sv.md_table(df, "stat")
+    text = md_table(df, "stat")
     assert "| a | 1 | 0.050 | yes |" in text
     assert "| b | 2 | 0.200 | **no** |" in text
