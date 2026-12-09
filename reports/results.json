@@ -1,0 +1,90 @@
+{
+  "data": {
+    "skus": 2674,
+    "first": "1998-01",
+    "last": "2002-03",
+    "months": 51,
+    "zero_share": 0.759088975904498,
+    "intermittent_or_lumpy": 1969,
+    "inactive": 698
+  },
+  "forecast": {
+    "evaluation": {
+      "first": "2001-07",
+      "last": "2001-12",
+      "windows": 6
+    },
+    "horizons": 3,
+    "selection": {
+      "intermittent": "TSB",
+      "lumpy": "ADIDA",
+      "inactive": "WindowAverage"
+    },
+    "baseline_name": "WindowAverage(12)",
+    "baseline": {
+      "mase": 0.9566172863316151,
+      "bias": -0.060357070395485164,
+      "pinball": 0.26920486870719884,
+      "cov80": 0.8686105561105562,
+      "cov95": 0.9698218448218449
+    },
+    "selected": {
+      "mase": 0.9548714428586034,
+      "bias": -0.07713801306344831,
+      "pinball": 0.26853490430388416,
+      "cov80": 0.857975357975358,
+      "cov95": 0.9672619047619048
+    },
+    "pinball_diff": {
+      "mean": -0.0006669076819748874,
+      "ci_low": -0.0022856751905499127,
+      "ci_high": 0.0008541585095529772,
+      "relative": -0.0024032844667154
+    }
+  },
+  "inventory": {
+    "as_of": "2000-12",
+    "first": "2001-01",
+    "last": "2002-03",
+    "demand_model": "bootstrap",
+    "targets": {
+      "A": 0.98,
+      "B": 0.95,
+      "C": 0.9
+    },
+    "optimised": {
+      "simulated_fill": 0.9634271121649819,
+      "fill": 0.8876432959655456,
+      "target_met": 0.8167787890779581,
+      "total_cost": 177971.23641354445,
+      "stockout_cost": 49817.071240000005,
+      "inventory_value": 512616.6606941777
+    },
+    "baseline": {
+      "simulated_fill": 0.8303218295536079,
+      "fill": 0.8005598834631705,
+      "target_met": 0.704392560348239,
+      "total_cost": 192031.6311418038,
+      "stockout_cost": 111603.73872000001,
+      "inventory_value": 321711.56968721526
+    },
+    "cost_change": -0.07321916001367823,
+    "stockout_change": -0.5536254267880318,
+    "inventory_change": 0.5934044933247826,
+    "baseline_best": {
+      "target": 0.99,
+      "fill": 0.8619291912090696,
+      "total_cost": 187932.09234689656
+    },
+    "policy_mix": {
+      "skus": 2674,
+      "RS": 1057,
+      "sS": 1270,
+      "no_stock": 347
+    }
+  },
+  "key_result": {
+    "en": "Fill rate 88.8% vs 80.1% for the normal safety stock at 7.3% lower total cost, on real out-of-sample demand (2001-01 to 2002-03).",
+    "es": "Fill rate 88,8 % frente a 80,1 % del stock de seguridad normal, con un costo total 7,3 % menor, en demanda real fuera de muestra (2001-01 a 2002-03)."
+  }
+}
