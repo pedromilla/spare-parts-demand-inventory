@@ -6,10 +6,10 @@ import argparse
 import logging
 from collections.abc import Callable
 
-from parts_planner import pipeline
+from parts_planner import ingest, pipeline
 
 STAGES: dict[str, Callable[[], object]] = {
-    "data": pipeline.run_data,
+    "data": ingest.run,
     "features": pipeline.run_features,
     "train": pipeline.run_train,
     "evaluate": pipeline.run_evaluate,

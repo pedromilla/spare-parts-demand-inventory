@@ -26,7 +26,7 @@ segundos en despertar tras un período sin tráfico.
 
 | Conjunto | Fuente | Licencia |
 |---|---|---|
-| [NOMBRE_DATASET] | [URL_DATASET] | [LICENCIA_DATASET] |
+| Car Parts Dataset (without Missing Values), v2: 2674 series mensuales, 1998-01 a 2002-03 | [Zenodo, DOI 10.5281/zenodo.4656021](https://doi.org/10.5281/zenodo.4656021) (Godahewa et al., 2020; del paquete R expsmooth, Hyndman 2015) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
 Los datos crudos no se guardan en git: `make data` los descarga y verifica su SHA256.
 Detalle, checksums y diccionario: [`data/README.md`](data/README.md).

@@ -40,8 +40,8 @@ def load_app_data(path: Path | None = None) -> pd.DataFrame:
     return DEMO_SCHEMA.validate(pd.read_parquet(path or APP_DATA / APP_FILE))
 
 
-def run_data() -> Path:
-    """Write the demo table as the versioned app artifact."""
+def write_demo_app_data() -> Path:
+    """Write the demo table read by the template app (replaced by real artifacts in 3.6)."""
     df = make_demo_data()
     APP_DATA.mkdir(parents=True, exist_ok=True)
     out = APP_DATA / APP_FILE

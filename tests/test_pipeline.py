@@ -32,10 +32,10 @@ def test_schema_rejects_negative_values() -> None:
         DEMO_SCHEMA.validate(bad)
 
 
-def test_run_data_roundtrip(tmp_path, monkeypatch) -> None:
-    """run_data writes a parquet that load_app_data reads back unchanged."""
+def test_write_demo_app_data_roundtrip(tmp_path, monkeypatch) -> None:
+    """write_demo_app_data writes a parquet that load_app_data reads back unchanged."""
     monkeypatch.setattr(pipeline, "APP_DATA", tmp_path)
-    out = pipeline.run_data()
+    out = pipeline.write_demo_app_data()
     assert out.parent == tmp_path
     pd.testing.assert_frame_equal(pipeline.load_app_data(out), pipeline.make_demo_data())
 
