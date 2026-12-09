@@ -6,13 +6,14 @@ import argparse
 import logging
 from collections.abc import Callable
 
-from parts_planner import classify, evaluation, forecast, ingest, inventory, synth
+from parts_planner import app_data, classify, evaluation, forecast, ingest, inventory, synth
 
 
 def run_evaluate() -> None:
-    """Score the forecast backtest, then recommend inventory policies."""
+    """Score the forecast backtest, recommend inventory policies, export the app bundle."""
     evaluation.run()
     inventory.run()
+    app_data.run()
 
 
 def run_data() -> None:

@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from parts_planner.simulate import simulate
+from parts_planner.simulate import simulate, trace
 
 
 def _one(values: list[float]) -> np.ndarray:
@@ -99,3 +99,27 @@ def test_unknown_policy_and_bad_warmup() -> None:
         simulate("Qr", *args)
     with pytest.raises(ValueError, match="warm-up"):
         simulate("RS", *args, warmup=1)
+
+
+@pytest.mark.parametrize("policy", ["RS", "sS"])
+def test_trace_matches_the_vectorised_simulator(policy: str) -> None:
+    rng = np.random.default_rng(5)
+    months = 30
+    for _ in range(40):
+        level = float(rng.integers(-1 if policy == "sS" else 0, 6))
+        moq = float(rng.choice([1, 2, 5]))
+        demand = (rng.random(months) < 0.4) * rng.integers(1, 5, months)
+        day = rng.uniform(0, 30, months)
+        lead = rng.lognormal(np.log(20), 0.6, months).clip(1, 90)
+        res = simulate(
+            policy, np.array([level]), np.array([moq]), demand[None], day[None], lead[None]
+        )
+        events = trace(policy, level, moq, demand, day, lead)
+        lost = sum(e["lost"] for e in events)
+        orders = sum(e["kind"] == "order" for e in events)
+        times = np.array([e["time"] for e in events])
+        stock = np.array([e["on_hand"] for e in events])
+        area = float(np.sum(stock[:-1] * np.diff(times)))
+        assert lost == pytest.approx(res.lost[0])
+        assert orders == res.orders[0]
+        assert area == pytest.approx(res.on_hand_days[0])

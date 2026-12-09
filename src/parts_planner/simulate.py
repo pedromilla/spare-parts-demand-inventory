@@ -107,3 +107,70 @@ def simulate(
             totals["lost"] += d - served
             totals["orders"] += placed
     return SimResult(days=(n_months - warmup) * MONTH_DAYS, **totals)
+
+
+def trace(
+    policy: str,
+    level: float,
+    moq: float,
+    demand: np.ndarray,
+    day: np.ndarray,
+    lead_time: np.ndarray,
+) -> list[dict]:
+    """Event log of one run, with the same rules as `simulate` (used to plot a trajectory).
+
+    Each event has time (days), kind (start, arrival, demand, order), qty, lost, on_hand and
+    position after the event. A "start" event opens the run and each month.
+    """
+    if policy not in POLICIES:
+        raise ValueError(f"unknown policy {policy!r}")
+    moq = max(float(moq), 1.0)
+    order_up_to = level if policy == "RS" else level + moq
+    on_hand = order_up_to if level >= 0 else 0.0
+    pending: list[tuple[float, float]] = []  # (arrival time, qty)
+    events: list[dict] = []
+
+    def log(time: float, kind: str, qty: float = 0.0, lost: float = 0.0) -> None:
+        position = on_hand + sum(q for _, q in pending)
+        events.append(
+            {
+                "time": time,
+                "kind": kind,
+                "qty": qty,
+                "lost": lost,
+                "on_hand": on_hand,
+                "position": position,
+            }
+        )
+
+    def receive(until: float) -> None:
+        nonlocal on_hand
+        for when, qty in sorted(p for p in pending if p[0] <= until):
+            pending.remove((when, qty))
+            on_hand += qty
+            log(when, "arrival", qty)
+
+    def order(time: float, month: int) -> None:
+        position = on_hand + sum(q for _, q in pending)
+        need = order_up_to - position
+        if (need > 0) if policy == "RS" else (position <= level):
+            pending.append((time + float(lead_time[month]), max(need, moq)))
+            log(time, "order", max(need, moq))
+
+    for t in range(len(demand)):
+        start = t * MONTH_DAYS
+        log(start, "start")
+        if policy == "RS":
+            order(start, t)
+        when = start + float(day[t])
+        receive(when)
+        d = float(demand[t])
+        if d > 0:
+            served = min(on_hand, d)
+            on_hand -= served
+            log(when, "demand", d, d - served)
+            if policy == "sS":
+                order(when, t)
+        receive(start + MONTH_DAYS)
+    log(len(demand) * MONTH_DAYS, "start")
+    return events

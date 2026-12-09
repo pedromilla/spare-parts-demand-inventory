@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 
 from parts_planner import classify as cl
-from parts_planner.synth import sample_sizes
+from parts_planner.distributions import sample_sizes
 
 N_MONTHS = 600  # long series: sample ADI and CV² are close to their true values
 

@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from parts_planner import synth
+from parts_planner import distributions, synth
 from parts_planner.intermittency import series_stats
 from parts_planner.schemas import DEMAND_SCHEMA, SKU_MASTER_SCHEMA
 
@@ -32,7 +32,7 @@ def test_fit_variance_law_recovers_a_known_law() -> None:
     mean_size = np.linspace(1.1, 6.0, 200)
     var = 2.0 * (mean_size - 1) ** 1.5
     stats = pd.DataFrame({"n_demands": 10, "mean_size": mean_size, "cv2": var / mean_size**2})
-    a, b = synth.fit_variance_law(stats)
+    a, b = distributions.fit_variance_law(stats)
     assert a == pytest.approx(2.0, rel=0.05) and b == pytest.approx(1.5, rel=0.05)
 
 
@@ -43,7 +43,7 @@ def test_sample_sizes_match_target_moments(mean_size: float, var: float) -> None
     """Sizes are >= 1 and match the target mean and variance."""
     rng = np.random.default_rng(1)
     cv2 = np.array([var / mean_size**2])
-    sizes = synth.sample_sizes(np.array([mean_size]), cv2, 200_000, rng)[0]
+    sizes = distributions.sample_sizes(np.array([mean_size]), cv2, 200_000, rng)[0]
     assert sizes.min() >= 1
     assert sizes.mean() == pytest.approx(mean_size, rel=0.02)
     assert sizes.var() == pytest.approx(var, rel=0.05, abs=1e-9)
@@ -104,7 +104,7 @@ def test_unknown_size_dispersion_raises(calibration) -> None:
 
 def test_lognormal_params_reproduce_mean_and_cv() -> None:
     """Lead-time parameters: samples have the requested mean and CV."""
-    mu, sigma = synth.lognormal_params(np.array(30.0), np.array(0.4))
+    mu, sigma = distributions.lognormal_params(np.array(30.0), np.array(0.4))
     x = np.random.default_rng(0).lognormal(mu, sigma, 400_000)
     assert x.mean() == pytest.approx(30.0, rel=0.01)
     assert x.std() / x.mean() == pytest.approx(0.4, rel=0.02)

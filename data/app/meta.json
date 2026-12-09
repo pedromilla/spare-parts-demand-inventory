@@ -1,0 +1,25 @@
+{
+  "as_of": "2002-03",
+  "band": "split-conformal interval of the selected method (backtest residuals)",
+  "demand_model": "bootstrap",
+  "history_months": 24,
+  "holding_rate": 0.25,
+  "months": 24,
+  "penalty_mult": {
+    "A": 3.0,
+    "B": 1.0,
+    "C": 0.25
+  },
+  "reps": 50,
+  "source": "sample",
+  "targets": {
+    "A": 0.98,
+    "B": 0.95,
+    "C": 0.9
+  },
+  "validation": {
+    "as_of": "2000-12",
+    "first": "2001-01",
+    "last": "2002-03"
+  }
+}

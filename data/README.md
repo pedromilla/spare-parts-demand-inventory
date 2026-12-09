@@ -77,9 +77,12 @@ table (`sku_id`, `period`, `qty`); values are not modified.
 | `processed/policy_grid.parquet` | `sku_id`, `kind`, `policy`, `level` + the simulated and cost columns above | | | Every simulated level (`grid_RS`, `grid_sS`) and baseline (`baseline`, `baseline@<target>`) per SKU. |
 | `processed/frontier.parquet` | `target`, `strategy` + portfolio totals | | | Simulated efficient frontier: one fill target for every SKU, optimised vs normal baseline. |
 | `processed/frontier_out_of_sample.parquet` | `target`, `strategy`, `simulated fill`, `real fill`, `real …` | | | Policies chosen on history up to 2000-12, then run on the real demand of 2001-01 … 2002-03. |
-| `app/demo.parquet` | `asset_id` | str | — | Template demo asset identifier (replaced in Step 3.6). |
-| `app/demo.parquet` | `period` | datetime | month | First day of the month. |
-| `app/demo.parquet` | `value` | float | units | Seeded synthetic value, ≥ 0. |
+| `app/*.parquet`, `app/meta.json` | — | — | — | Versioned sample bundle read by the app (`make evaluate`, `app_data.py`, < 5 MB): Car Parts SKUs only. |
+| `app/demand.parquet` | `sku_id`, `period`, `qty` | | units | Same as `processed/demand.parquet`. |
+| `app/skus.parquet` | `sku_id`, class and ABC columns, master columns, `method` | | | One row per SKU: classification, synthetic master and forecast method. |
+| `app/forecasts.parquet` | as `processed/forecasts.parquet` without `cutoff`, `demand_class`, `group` | | units | Next 3 months with intervals. |
+| `app/policy_by_target.parquet` | `target_label`, `strategy`, `sku_id`, `policy`, `level`, `order_up_to` + simulated columns | | | Optimised and baseline policy per SKU for the criticality targets and each frontier target. |
+| `app/frontier.parquet` | `source`, `target_label`, `strategy` + portfolio totals | | | Simulated frontier and the out-of-sample frontier on real demand. |
 
 `processed/demand.parquet` (from `make data`): 136,374 rows = 2674 SKUs × 51 months,
 1998-01 to 2002-03, 75.91 % of months with zero demand, 66,194 units in total.
@@ -116,4 +119,4 @@ All synthetic tables come from `src/parts_planner/synth.py` with seed 42 (`make 
   1 above 100.
 - Decisions that depend on these values are shown with sensitivity analysis (Step 3.5).
 
-`app/demo.parquet` is a seeded synthetic demo table (seed 42) kept until the app is built.
+`app/` holds the app's sample bundle; an uploaded CSV is processed in memory and never stored.

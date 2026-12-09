@@ -15,8 +15,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from parts_planner import intermittency
 from parts_planner.config import PROCESSED, REPORTS
-from parts_planner.intermittency import demand_matrix, stats_from_matrix
+from parts_planner.intermittency import abc_classes, demand_matrix, stats_from_matrix
 from parts_planner.markdown import md_table
 from parts_planner.schemas import CLASSIFICATION_SCHEMA, DEMAND_SCHEMA, SKU_MASTER_SCHEMA
 
@@ -30,37 +31,17 @@ SB_CLASSES = ("smooth", "erratic", "intermittent", "lumpy")
 class ClassifyConfig:
     """Cut-offs. ADI and CV² cut-offs are Syntetos-Boylan's; the rest are conventions."""
 
-    adi_cut: float = 1.32
-    cv2_cut: float = 0.49
+    adi_cut: float = intermittency.ADI_CUT
+    cv2_cut: float = intermittency.CV2_CUT
     inactive_months: int = 12
     value_months: int = 12
     abc_cuts: tuple[float, float] = (0.80, 0.95)  # cumulative value share for A and B
 
 
 def sb_quadrant(adi: np.ndarray, cv2: np.ndarray, cfg: ClassifyConfig | None = None) -> np.ndarray:
-    """Syntetos-Boylan quadrant; values on a cut-off go to the more irregular side."""
+    """Syntetos-Boylan quadrant with the configured cut-offs (see intermittency.sb_quadrant)."""
     cfg = cfg or ClassifyConfig()
-    adi, cv2 = np.asarray(adi, dtype=float), np.asarray(cv2, dtype=float)
-    frequent, stable = adi < cfg.adi_cut, cv2 < cfg.cv2_cut
-    return np.select(
-        [frequent & stable, frequent, stable], ["smooth", "erratic", "intermittent"], "lumpy"
-    )
-
-
-def abc_classes(value: np.ndarray, cuts: tuple[float, float] = (0.80, 0.95)) -> np.ndarray:
-    """A/B/C by share of total value: a SKU is A while the value ranked above it is < 80 %."""
-    value = np.nan_to_num(np.asarray(value, dtype=float))
-    out = np.full(len(value), "C", dtype=object)
-    total = value.sum()
-    if total <= 0:
-        return out.astype(str)
-    order = np.argsort(-value, kind="stable")
-    share = value[order] / total
-    before = np.cumsum(share) - share
-    ranked = np.where(before < cuts[0], "A", np.where(before < cuts[1], "B", "C"))
-    ranked[value[order] <= 0] = "C"
-    out[order] = ranked
-    return out.astype(str)
+    return intermittency.sb_quadrant(adi, cv2, cfg.adi_cut, cfg.cv2_cut)
 
 
 def classify(

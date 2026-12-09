@@ -1,29 +1,61 @@
-"""Smoke tests for the Streamlit app with streamlit.testing.v1.AppTest."""
+"""Smoke tests for the Streamlit app with streamlit.testing.v1.AppTest (sample bundle)."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 from streamlit.testing.v1 import AppTest
 
 APP = Path(__file__).resolve().parents[1] / "app" / "streamlit_app.py"
 
 
-def _run() -> AppTest:
+@pytest.fixture()
+def at() -> AppTest:
     """Run the app script once and return the test handle."""
-    return AppTest.from_file(str(APP), default_timeout=60).run()
+    return AppTest.from_file(str(APP), default_timeout=120).run()
 
 
-def test_app_renders_without_errors() -> None:
-    """App runs without exceptions and has exactly one title (single h1)."""
-    at = _run()
+def _summaries(at: AppTest) -> list[str]:
+    return [md.value for md in at.markdown if md.value.startswith("**Summary")]
+
+
+def test_app_renders_every_section(at: AppTest) -> None:
+    """No exception, a single h1 and the five numbered sections in order."""
     assert not at.exception
     assert len(at.title) == 1
+    assert [h.value for h in at.header] == [
+        "1. Data",
+        "2. Demand classification",
+        "3. Forecast",
+        "4. Inventory policy",
+        "5. Download",
+    ]
+    assert len(_summaries(at)) == 4  # one text summary per chart
 
 
-def test_app_summary_follows_selection() -> None:
-    """Changing the highlighted asset updates the text summary."""
-    at = _run()
-    at.selectbox[0].select("A02").run()
+def test_target_slider_updates_forecast_and_policy(at: AppTest) -> None:
+    at.select_slider(key="target_label").set_value("0.95").run()
     assert not at.exception
-    assert any("A02 averaged" in md.value for md in at.markdown)
+    text = " ".join(_summaries(at))
+    assert "95% for every SKU" in text
+
+
+def test_real_demand_view(at: AppTest) -> None:
+    at.radio[1].set_value("real demand").run()
+    assert not at.exception
+    assert any("real demand" in s for s in _summaries(at))
+
+
+def test_sku_choice_drives_the_trajectory(at: AppTest) -> None:
+    sku = at.selectbox[0].options[3].split(" ")[0]
+    at.selectbox[0].select_index(3).run()
+    assert not at.exception
+    assert at.subheader[0].value == f"Simulated stock of {sku}"
+
+
+def test_upload_mode_waits_for_a_file(at: AppTest) -> None:
+    at.radio[0].set_value("Upload a CSV").run()
+    assert not at.exception
+    assert any("never stored" in i.value for i in at.info)
+    assert len(at.header) == 1  # stops after the data section until a file arrives

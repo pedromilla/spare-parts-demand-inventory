@@ -15,15 +15,15 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass, field, replace
 from pathlib import Path
+from statistics import NormalDist
 
 import numpy as np
 import pandas as pd
-from scipy.stats import norm
 
 from parts_planner.config import PROCESSED, REPORTS, SEED
+from parts_planner.distributions import fit_variance_law, lognormal_params, sample_sizes
 from parts_planner.intermittency import demand_matrix, stats_from_matrix
 from parts_planner.simulate import MONTH_DAYS, simulate
-from parts_planner.synth import fit_variance_law, lognormal_params, sample_sizes
 
 log = logging.getLogger(__name__)
 
@@ -214,7 +214,8 @@ def normal_reorder_point(hist: np.ndarray, master: pd.DataFrame, target: np.ndar
     mean_d, var_d = mean_m / MONTH_DAYS, var_m / MONTH_DAYS
     mu = mean_d * lt
     sigma = np.sqrt(lt * var_d + mean_d**2 * lt_sd**2)
-    rop = mu + norm.ppf(np.asarray(target, dtype=float)) * sigma
+    z = np.array([NormalDist().inv_cdf(float(p)) for p in np.ravel(target)])
+    rop = mu + z.reshape(np.shape(target)) * sigma
     return np.where(mean_m > 0, np.ceil(rop) - 1, -1.0)
 
 
@@ -268,7 +269,7 @@ def totals(rows: pd.DataFrame) -> pd.Series:
     )
 
 
-def _study(
+def run_study(
     demand: pd.DataFrame,
     master_all: pd.DataFrame,
     as_of: str,
@@ -433,7 +434,7 @@ def validate(
     until: str | None = None,
 ) -> dict:
     """Out-of-sample table for one cut-off and one demand model."""
-    study = _study(demand, master, as_of, cfg, seed, cfg.frontier_targets)
+    study = run_study(demand, master, as_of, cfg, seed, cfg.frontier_targets)
     real, months, peak = replay_all(study, demand, cfg, seed + 1, until)
     n_new, share = new_sku_share(study, real)
     # share of the lost units (criticality targets) from SKUs whose real demand exceeded
@@ -663,7 +664,7 @@ def run(
     oos = validate(demand, master, cfg.validation_as_of, cfg, seed + 3)
     val = {"selection": selection, "oos": oos}
     as_of = demand["period"].max()
-    main = _study(demand, master, as_of, cfg, seed, cfg.frontier_targets)
+    main = run_study(demand, master, as_of, cfg, seed, cfg.frontier_targets)
     front = frontier(main, cfg)
     sens = sensitivity(main, cfg)
 

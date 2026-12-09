@@ -30,9 +30,14 @@ def apply_theme(fig: go.Figure) -> go.Figure:
         colorway=CHART,
         paper_bgcolor=PALETTE["surface"],
         plot_bgcolor=PALETTE["surface"],
-        margin={"l": 48, "r": 16, "t": 56, "b": 40},
+        margin={"l": 88, "r": 16, "t": 56, "b": 64},
     )
-    axis = {"gridcolor": PALETTE["surface_alt"], "linecolor": PALETTE["text_muted"]}
+    axis = {
+        "gridcolor": PALETTE["surface_alt"],
+        "linecolor": PALETTE["text_muted"],
+        "automargin": True,
+        "title_standoff": 12,
+    }
     fig.update_xaxes(**axis)
     fig.update_yaxes(**axis)
     return fig

@@ -15,7 +15,7 @@ else
 endif
 PY := $(BIN)/python
 
-.PHONY: help setup requirements data features train evaluate app test lint format all clean
+.PHONY: help setup requirements data features train evaluate app stlite test lint format all clean
 
 help: ## List targets
 	@grep -E '^[a-z]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-13s %s\n", $$1, $$2}'
@@ -42,6 +42,9 @@ evaluate: ## Evaluate vs baseline and write app artifacts to data/app/
 
 app: ## Run the Streamlit app locally
 	$(BIN)/streamlit run app/streamlit_app.py
+
+stlite: ## Build the static stlite demo into build/stlite/ (serve it with any static server)
+	$(PY) scripts/build_stlite.py
 
 test: ## Run tests (includes the AppTest smoke test)
 	$(PY) -m pytest

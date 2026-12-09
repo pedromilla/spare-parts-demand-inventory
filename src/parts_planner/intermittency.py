@@ -59,3 +59,34 @@ def demand_sizes(demand: pd.DataFrame) -> np.ndarray:
     """All non-zero monthly quantities, pooled across SKUs."""
     qty = demand["qty"].to_numpy()
     return qty[qty > 0]
+
+
+ADI_CUT = 1.32  # Syntetos-Boylan cut-offs
+CV2_CUT = 0.49
+
+
+def sb_quadrant(
+    adi: np.ndarray, cv2: np.ndarray, adi_cut: float = ADI_CUT, cv2_cut: float = CV2_CUT
+) -> np.ndarray:
+    """Syntetos-Boylan quadrant; values on a cut-off go to the more irregular side."""
+    adi, cv2 = np.asarray(adi, dtype=float), np.asarray(cv2, dtype=float)
+    frequent, stable = adi < adi_cut, cv2 < cv2_cut
+    return np.select(
+        [frequent & stable, frequent, stable], ["smooth", "erratic", "intermittent"], "lumpy"
+    )
+
+
+def abc_classes(value: np.ndarray, cuts: tuple[float, float] = (0.80, 0.95)) -> np.ndarray:
+    """A/B/C by share of total value: a SKU is A while the value ranked above it is < 80 %."""
+    value = np.nan_to_num(np.asarray(value, dtype=float))
+    out = np.full(len(value), "C", dtype=object)
+    total = value.sum()
+    if total <= 0:
+        return out.astype(str)
+    order = np.argsort(-value, kind="stable")
+    share = value[order] / total
+    before = np.cumsum(share) - share
+    ranked = np.where(before < cuts[0], "A", np.where(before < cuts[1], "B", "C"))
+    ranked[value[order] <= 0] = "C"
+    out[order] = ranked
+    return out.astype(str)
