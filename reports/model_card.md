@@ -1,5 +1,7 @@
 # Model card — PartsPlanner
 
+*[Versión en español](model_card.es.md)*
+
 Forecasting and stock policy for spare parts with intermittent demand. Two components: a
 per-class forecast (statsforecast) and a per-part inventory policy chosen by Monte Carlo
 simulation. The policy is the decision; the forecast feeds the app's fan chart and the planner's

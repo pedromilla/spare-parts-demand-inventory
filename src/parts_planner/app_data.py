@@ -79,7 +79,7 @@ def build_bundle(processed_dir: Path = PROCESSED, cfg: inv.InventoryConfig | Non
         "targets": cfg.targets,
         "demand_model": str(oos["demand_model"].iloc[0]),
         "validation": {"as_of": cfg.validation_as_of, "first": later[0], "last": later[-1]},
-        "band": "split-conformal interval of the selected method (backtest residuals)",
+        "band": "intervalo conformal del método elegido, con residuos del backtest",
     }
     return {
         "demand": demand,

@@ -26,8 +26,8 @@
 Both read precomputed results from `data/app/` and never train. You can also upload your own
 CSV in long format, `sku_id, period (YYYY-MM), qty` (up to 300 parts and 13–120 months): it is
 processed in memory for your session and never stored. Unit cost, criticality, lead time and
-MOQ for uploaded parts are assumptions you set in the app. Deployment steps:
-[`docs/deploy.md`](docs/deploy.md).
+MOQ for uploaded parts are assumptions you set in the app. The interface is in Spanish.
+Deployment steps (in Spanish): [`docs/deploy.md`](docs/deploy.md).
 
 ## Data and license
 
@@ -110,6 +110,7 @@ make setup   # .venv + pinned dependencies (app, pipeline and dev)
 make all     # data -> features -> train -> evaluate (evaluate takes about 8 minutes)
 make app     # Streamlit app on http://localhost:8501
 make stlite  # static copy in build/stlite/ (serve it with: python -m http.server -d build/stlite)
+make figures # the app's charts as PNG in reports/figures/ (needs Chrome or Chromium)
 make lint test
 ```
 

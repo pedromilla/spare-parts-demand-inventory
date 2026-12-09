@@ -27,6 +27,7 @@ from parts_planner.evaluation import (
     summarize,
     window_roles,
 )
+from parts_planner.fmt import MINUS, num, pct
 from parts_planner.inventory import (
     OOS_FILE,
     POLICY_FILE,
@@ -38,8 +39,6 @@ log = logging.getLogger(__name__)
 RESULTS_FILE = "results.json"
 CRITERIA = "by criticality"
 OPTIMISED, NORMAL = "optimised", "normal baseline"
-MINUS = chr(0x2212)  # typographic minus for the docs
-NBSP = chr(0xA0)  # keeps "88,8 %" on one line
 
 
 # --- numbers -------------------------------------------------------------------------------
@@ -154,22 +153,6 @@ def summarize_all(processed_dir: Path = PROCESSED, cfg: InventoryConfig | None =
 
 
 # --- text ----------------------------------------------------------------------------------
-
-
-def pct(value: float, lang: str, signed: bool = False) -> str:
-    """Percentage with one decimal: 88.8% (en) or 88,8 % (es)."""
-    text = f"{value:+.1%}" if signed else f"{value:.1%}"
-    if lang == "es":
-        text = text.replace(".", ",").replace("%", NBSP + "%")
-    return text.replace("-", MINUS)
-
-
-def num(value: float, lang: str, decimals: int = 0) -> str:
-    """Number with thousands separators: 192,032 (en) or 192.032 (es)."""
-    text = f"{value:,.{decimals}f}"
-    if lang == "es":
-        text = text.replace(",", "_").replace(".", ",").replace("_", ".")
-    return text
 
 
 def key_result(s: dict, lang: str) -> str:
@@ -448,6 +431,7 @@ def run(
         root / "README.md": "en",
         root / "README.es.md": "es",
         reports_dir / "model_card.md": "en",
+        reports_dir / "model_card.es.md": "es",
     }
     for path, lang in docs.items():
         if path.exists():

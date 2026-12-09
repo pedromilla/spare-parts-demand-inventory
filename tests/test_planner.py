@@ -29,12 +29,12 @@ def test_check_demand_fills_missing_months_with_zero() -> None:
 @pytest.mark.parametrize(
     ("change", "message"),
     [
-        (lambda d: d.drop(columns="qty"), "missing columns"),
+        (lambda d: d.drop(columns="qty"), "faltan columnas"),
         (lambda d: d.assign(period="2020/01"), "YYYY-MM"),
-        (lambda d: d.assign(qty=-1), "whole number"),
-        (lambda d: d.assign(qty=1.5), "whole number"),
-        (lambda d: pd.concat([d, d.head(1)]), "once"),
-        (lambda d: d[d["period"] < "2020-06"], "months"),
+        (lambda d: d.assign(qty=-1), "número entero"),
+        (lambda d: d.assign(qty=1.5), "número entero"),
+        (lambda d: pd.concat([d, d.head(1)]), "una sola vez"),
+        (lambda d: d[d["period"] < "2020-06"], "meses"),
     ],
 )
 def test_check_demand_rejects_bad_uploads(change, message: str) -> None:
@@ -44,7 +44,7 @@ def test_check_demand_rejects_bad_uploads(change, message: str) -> None:
 
 def test_check_demand_caps_the_number_of_skus() -> None:
     raw = _long({f"S{i}": [1] * 14 for i in range(5)})
-    with pytest.raises(ValueError, match="up to 4"):
+    with pytest.raises(ValueError, match="hasta 4"):
         planner.check_demand(raw, max_skus=4)
 
 

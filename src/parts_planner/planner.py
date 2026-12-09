@@ -71,31 +71,30 @@ def check_demand(raw: pd.DataFrame, max_skus: int = MAX_UPLOAD_SKUS) -> pd.DataF
     """Validate an uploaded long table (sku_id, period YYYY-MM, qty) and fill missing months.
 
     Months between the first and last period with no row for a SKU count as zero demand.
-    Raises ValueError with a message meant for the user.
+    Raises ValueError with a message for the user (in Spanish, as the app).
     """
     missing = {"sku_id", "period", "qty"} - set(raw.columns)
     if missing:
-        raise ValueError(f"missing columns: {', '.join(sorted(missing))}")
+        raise ValueError(f"faltan columnas: {', '.join(sorted(missing))}")
     df = raw[["sku_id", "period", "qty"]].copy()
     df["sku_id"] = df["sku_id"].astype(str).str.strip()
     df["period"] = df["period"].astype(str).str.strip()
     bad = ~df["period"].str.match(PERIOD)
     if bad.any():
-        raise ValueError(
-            f"period must be YYYY-MM (first bad value: {df.loc[bad, 'period'].iloc[0]!r})"
-        )
+        first = df.loc[bad, "period"].iloc[0]
+        raise ValueError(f"period debe tener formato YYYY-MM (primer valor inválido: {first!r})")
     qty = pd.to_numeric(df["qty"], errors="coerce")
     if qty.isna().any() or (qty < 0).any() or (qty % 1 != 0).any():
-        raise ValueError("qty must be a whole number >= 0 in every row")
+        raise ValueError("qty debe ser un número entero mayor o igual a 0 en todas las filas")
     df["qty"] = qty.astype("int64")
     if df.duplicated(["sku_id", "period"]).any():
-        raise ValueError("each (sku_id, period) pair must appear once")
+        raise ValueError("cada par (sku_id, period) debe aparecer una sola vez")
     n_skus = df["sku_id"].nunique()
     if n_skus > max_skus:
-        raise ValueError(f"{n_skus} SKUs: the online demo accepts up to {max_skus}")
+        raise ValueError(f"{n_skus} piezas: la demo en línea acepta hasta {max_skus}")
     periods = pd.period_range(df["period"].min(), df["period"].max(), freq="M").strftime("%Y-%m")
     if not MIN_MONTHS <= len(periods) <= MAX_MONTHS:
-        raise ValueError(f"{len(periods)} months: need between {MIN_MONTHS} and {MAX_MONTHS}")
+        raise ValueError(f"{len(periods)} meses: se necesitan entre {MIN_MONTHS} y {MAX_MONTHS}")
     full = pd.MultiIndex.from_product(
         [sorted(df["sku_id"].unique()), periods.to_numpy()], names=["sku_id", "period"]
     )
@@ -259,7 +258,7 @@ def plan_upload(demand: pd.DataFrame, params: UploadParams | None = None) -> dic
         "targets": cfg.targets,
         "demand_model": cfg.demand_model,
         "validation": None,
-        "band": "empirical quantiles of the last 24 months",
+        "band": "cuantiles empíricos de los últimos 24 meses",
     }
     return {
         "demand": demand,

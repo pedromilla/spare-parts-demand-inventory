@@ -27,7 +27,7 @@ Ambas leen resultados precalculados de `data/app/` y nunca entrenan. También pu
 propio CSV en formato largo, `sku_id, period (YYYY-MM), qty` (hasta 300 piezas y 13–120 meses):
 se procesa en memoria durante tu sesión y nunca se guarda. El costo unitario, la criticidad, el
 lead time y el MOQ de las piezas subidas son supuestos que defines en la app. Pasos de
-despliegue (en inglés): [`docs/deploy.md`](docs/deploy.md).
+despliegue: [`docs/deploy.md`](docs/deploy.md).
 
 ## Datos y licencia
 
@@ -102,7 +102,7 @@ Reportes completos (en inglés): [clasificación](reports/classification.md) ·
 [backtest de pronóstico](reports/forecast_backtest.md) ·
 [política de inventario](reports/inventory_policy.md) (con sensibilidad de costos) ·
 [validación de datos sintéticos](reports/synthetic_validation.md) ·
-[model card](reports/model_card.md).
+[model card](reports/model_card.es.md).
 
 ## Cómo reproducir
 
@@ -111,6 +111,7 @@ make setup   # .venv + dependencias fijadas (app, pipeline y desarrollo)
 make all     # data -> features -> train -> evaluate (evaluate tarda unos 8 minutos)
 make app     # app Streamlit en http://localhost:8501
 make stlite  # copia estática en build/stlite/ (sírvela con: python -m http.server -d build/stlite)
+make figures # gráficos de la app en PNG en reports/figures/ (necesita Chrome o Chromium)
 make lint test
 ```
 
@@ -137,7 +138,7 @@ son extras del pipeline.
 - **Ética:** sin datos personales. La app no tiene formularios que recolecten datos ni guarda
   archivos subidos. En piezas críticas para la seguridad un quiebre no es solo un costo: un
   planificador debe revisar la recomendación antes de aplicarla.
-- Model card: [`reports/model_card.md`](reports/model_card.md).
+- Model card: [`reports/model_card.es.md`](reports/model_card.es.md).
 
 ## Próximos pasos
 
