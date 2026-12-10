@@ -14,7 +14,7 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-from parts_planner import charts, planner
+from parts_planner import charts, guide, planner
 from parts_planner.fmt import MINUS, num, pct
 
 HERE = Path(__file__).resolve().parent
@@ -56,6 +56,35 @@ def strategies(series: pd.Series) -> pd.Series:
 def delta(text: str) -> str:
     """Metric delta with an ASCII sign: Streamlit colours a delta by its leading '-'."""
     return text.replace(MINUS, "-")
+
+
+def how_to_read(text: str) -> None:
+    """The plain-language guide of a chart, folded under its title."""
+    with st.expander("Cómo leer y usar este gráfico"):
+        st.markdown(text)
+
+
+def quick_guide(sample: dict) -> None:
+    """What the app is for, why it beats the usual method, how to use it, key words."""
+    demand, meta = sample["demand"], sample["meta"]
+    why = [
+        guide.problem(demand["sku_id"].nunique(), (demand["qty"] == 0).mean()),
+        guide.TRADITIONAL["es"],
+        guide.approach(meta["targets"]["B"]),
+    ]
+    if meta.get("validation"):
+        front = sample["frontier"]
+        pick = front[
+            (front["source"] == "real demand") & (front["target_label"] == planner.CRITERIA_LABEL)
+        ].set_index("strategy")
+        why.append(
+            guide.real_test(pick.loc["optimised"], pick.loc["normal baseline"], meta["validation"])
+        )
+    with st.expander("Guía rápida: para qué sirve, por qué conviene y cómo usarla", expanded=True):
+        t1, t2, t3 = st.tabs(["Por qué conviene", "Cómo usarla", "Palabras clave"])
+        t1.markdown("\n\n".join(why))
+        t2.markdown(guide.HOW_TO)
+        t3.markdown(guide.GLOSSARY)
 
 
 def table(df: pd.DataFrame) -> None:
@@ -125,6 +154,7 @@ def section_data() -> dict:
 
 def section_classification(bundle: dict) -> list[str]:
     st.header("2. Clasificación de la demanda")
+    how_to_read(guide.CLASSIFICATION)
     skus = bundle["skus"]
     event = st.plotly_chart(
         charts.classification_figure(skus),
@@ -177,6 +207,7 @@ def section_classification(bundle: dict) -> list[str]:
 
 def section_forecast(bundle: dict, selected: list[str], target_label: str) -> str:
     st.header("3. Pronóstico")
+    how_to_read(guide.FORECAST)
     skus = bundle["skus"].set_index("sku_id")
     order = "annual_value" if "annual_value" in skus else "annual_qty"
     pool = skus.loc[selected] if selected else skus
@@ -228,6 +259,8 @@ def section_forecast(bundle: dict, selected: list[str], target_label: str) -> st
 def section_policy(bundle: dict) -> str:
     st.header("4. Política de inventario")
     meta = bundle["meta"]
+    targets = [float(t) for t in TARGETS if t != planner.CRITERIA_LABEL]
+    how_to_read(guide.policy(meta["targets"], min(targets), max(targets)))
     label = st.select_slider(
         "Fill rate objetivo",
         TARGETS,
@@ -311,6 +344,7 @@ def section_policy(bundle: dict) -> str:
 
 def section_trajectory(bundle: dict, sku: str, label: str) -> None:
     st.subheader(f"Stock simulado de {sku}")
+    how_to_read(guide.TRAJECTORY)
     months = 24
     draw = st.slider(
         "Simulación", 1, 20, 1, help="Otra trayectoria aleatoria de demanda y lead time."
@@ -354,6 +388,7 @@ def section_trajectory(bundle: dict, sku: str, label: str) -> None:
 
 def section_download(bundle: dict, selected: list[str], label: str) -> None:
     st.header("5. Descarga")
+    st.markdown(guide.DOWNLOAD)
     pbt = bundle["policy_by_target"]
     pbt = pbt[pbt["target_label"] == label]
     opt = pbt[pbt["strategy"] == "optimised"].set_index("sku_id")
@@ -399,10 +434,9 @@ def section_download(bundle: dict, selected: list[str], label: str) -> None:
 
 def main() -> None:
     st.title("PartsPlanner: demanda y política de inventario de repuestos")
-    st.markdown(
-        "La mayor parte de un catálogo de repuestos se vende rara vez. PartsPlanner clasifica "
-        "la demanda de cada pieza, la pronostica y elige la política de stock más barata que "
-        "cumple un fill rate objetivo, comparada con el stock de seguridad normal de manual. "
+    st.markdown(guide.INTRO)
+    quick_guide(sample_bundle())
+    st.caption(
         "Todo lo que se muestra está precalculado o se simula en memoria; aquí no se entrena "
         "ningún modelo."
     )

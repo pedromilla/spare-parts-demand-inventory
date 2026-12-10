@@ -73,6 +73,7 @@ def outputs(tmp_path):
     (tmp_path / "reports").mkdir()
     block = "<!-- results:tldr:start -->\n<!-- results:tldr:end -->\n"
     block += "<!-- results:tables:start -->\n<!-- results:tables:end -->\n"
+    block += "<!-- results:plain:start -->\n<!-- results:plain:end -->\n"
     (tmp_path / "README.md").write_text("# T\n" + block, encoding="utf-8")
     (tmp_path / "README.es.md").write_text("# T\n" + block, encoding="utf-8")
     return tmp_path
@@ -98,6 +99,8 @@ def test_run_summarises_outputs_and_fills_the_docs(outputs) -> None:
     assert "**Decision:**" in en
     es = (outputs / "README.es.md").read_text(encoding="utf-8")
     assert "**Decisión:**" in es and "Política de inventario en demanda real" in es
+    assert "de cada 100 unidades que pidieron los clientes, PartsPlanner habría entregado 90" in es
+    assert f"un costo anual 10,0{NBSP}% menor" in es and "**Result on real sales.**" in en
     results.run(root=outputs, cfg=InventoryConfig(), **kw)
     assert (outputs / "README.md").read_text(encoding="utf-8") == en
 

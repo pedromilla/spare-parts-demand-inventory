@@ -17,6 +17,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from parts_planner import guide
 from parts_planner.config import PROCESSED, REPORTS, ROOT
 from parts_planner.evaluation import (
     BASELINE,
@@ -170,6 +171,19 @@ def key_result(s: dict, lang: str) -> str:
         f"Fill rate {pct(o['fill'], lang)} vs {pct(b['fill'], lang)} for the normal safety "
         f"stock at {pct(cut, lang)} lower total cost, on real out-of-sample demand "
         f"({inv['first']} to {inv['last']})."
+    )
+
+
+def plain(s: dict, lang: str) -> str:
+    """The 'in plain words' block: problem, usual method, approach and real-sales result."""
+    d, inv = s["data"], s["inventory"]
+    return "\n\n".join(
+        [
+            guide.problem(d["skus"], d["zero_share"], lang),
+            guide.TRADITIONAL[lang],
+            guide.approach(inv["targets"]["B"], lang),
+            guide.real_test(inv["optimised"], inv["baseline"], inv, lang),
+        ]
     )
 
 
@@ -441,12 +455,14 @@ def run(
 
 
 def refresh_doc(path: Path, s: dict, lang: str, level: str = "###") -> bool:
-    """Refresh the generated blocks a document has (tldr, tables); False if it has none."""
+    """Refresh the generated blocks a document has (tldr, plain, tables); False if none."""
     text = path.read_text(encoding="utf-8")
     if "<!-- results:" not in text:
         return False
     if "results:tldr:" in text:
         text = inject(text, "tldr", tldr(s, lang))
+    if "results:plain:" in text:
+        text = inject(text, "plain", plain(s, lang))
     if "results:tables:" in text:
         text = inject(text, "tables", results_tables(s, lang, level))
     path.write_text(text, encoding="utf-8", newline="\n")

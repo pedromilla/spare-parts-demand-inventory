@@ -61,3 +61,14 @@ def test_upload_mode_waits_for_a_file(at: AppTest) -> None:
     assert not at.exception
     assert any("nunca se guarda" in i.value for i in at.info)
     assert len(at.header) == 1  # stops after the data section until a file arrives
+
+
+def test_plain_language_guides(at: AppTest) -> None:
+    """A quick guide on top, with the real-sales result, and a reading guide per chart."""
+    labels = [e.label for e in at.expander]
+    assert labels[0].startswith("Guía rápida")
+    assert labels.count("Cómo leer y usar este gráfico") == 4
+    text = " ".join(md.value for md in at.markdown)
+    assert "de cada 100 unidades que pidieron los clientes" in text
+    assert "Cómo usarla, en 4 pasos" in text and "Lead time" in text
+    assert "Syntetos y Boylan" in text and "Cruces (x) en cero" in text

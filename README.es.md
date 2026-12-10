@@ -16,6 +16,18 @@
 - **Decisión:** reemplazar el stock de seguridad normal por la política simulada: más inventario (+59,3 % en valor) donde un quiebre cuesta más que mantener, y sin stock en 347 piezas (abastecimiento de emergencia). El método de pronóstico no es la palanca: la política no depende de él y los métodos empatan.
 <!-- results:tldr:end -->
 
+## En palabras simples
+
+<!-- results:plain:start -->
+**El problema.** Un distribuidor o un taller maneja miles de repuestos que se venden pocas veces al año. Si guarda poco, el cliente espera y el vehículo o la máquina queda detenido; si guarda mucho, inmoviliza dinero en bodega. En los datos usados aquí (2.674 repuestos de autos), en el 75,9 % de los meses una pieza no vendió ni una unidad.
+
+**El método tradicional** calcula un stock de seguridad suponiendo que las ventas mensuales siguen una campana (la distribución normal). Funciona con productos que se venden todos los meses, pero no con repuestos que pasan meses sin venderse y de pronto salen varios juntos: en unas piezas el stock queda corto y en otras sobra.
+
+**Lo que hace PartsPlanner.** Para cada pieza simula muchos meses posibles a partir de su propia historia de ventas y del tiempo que tarda el proveedor en entregar, y elige la regla de pedido más barata que cumple la meta de servicio (por ejemplo, entregar al momento el 95 % de lo que piden los clientes). El resultado es una regla concreta por pieza: cuándo pedir y hasta cuánto.
+
+**Resultado con ventas reales.** Las reglas se fijaron con datos hasta 2000-12 y se probaron con lo que de verdad se vendió de 2001-01 a 2002-03: de cada 100 unidades que pidieron los clientes, PartsPlanner habría entregado 89 al momento y el método tradicional 80, con un costo anual 7,3 % menor (mantener el stock más las ventas perdidas). A cambio, guarda más inventario (+59,3 % en valor): lo concentra donde quedarse sin la pieza sale más caro. Las cantidades vendidas son reales; los costos son supuestos sintéticos.
+<!-- results:plain:end -->
+
 ## Demo en vivo
 
 - **App (Streamlit Community Cloud):** https://partsplanner.streamlit.app/
@@ -28,6 +40,52 @@ propio CSV en formato largo, `sku_id, period (YYYY-MM), qty` (hasta 300 piezas y
 se procesa en memoria durante tu sesión y nunca se guarda. El costo unitario, la criticidad, el
 lead time y el MOQ de las piezas subidas son supuestos que defines en la app. Pasos de
 despliegue: [`docs/deploy.md`](docs/deploy.md).
+
+### Cómo usar la demo (5 minutos, sin ser experto)
+
+1. **Abre la app** y lee la «Guía rápida» de arriba: el problema, por qué conviene y las palabras
+   clave (fill rate, quiebre, lead time).
+2. **Datos:** deja la muestra de Car Parts o sube tu CSV.
+3. **Clasificación:** si quieres, arrastra el mouse sobre el gráfico para encerrar un grupo de
+   piezas; el resto de la app trabaja solo con ellas.
+4. **Pronóstico:** elige una pieza; la línea cobre es el stock que se recomienda tener.
+5. **Política de inventario:** mueve el deslizador de la meta de servicio y cambia a «Demanda
+   real» para ver la prueba con ventas reales.
+6. **Descarga:** baja en CSV la regla de pedido de cada pieza.
+
+Cada gráfico de la app tiene una guía desplegable, «Cómo leer y usar este gráfico».
+
+### Cómo leer cada gráfico
+
+**1. Clasificación de la demanda.** Cada punto es una pieza. Más a la derecha, se vende con menos
+frecuencia (ADI: meses promedio entre ventas); más arriba, la cantidad cambia más de una venta a
+otra (CV²). Las líneas punteadas separan cuatro tipos: suave (abajo a la izquierda, la más fácil
+de planificar), errática, intermitente e irregular (arriba a la derecha, la más difícil). Casi
+todas las piezas quedan a la derecha: venta esporádica, justo donde falla el método tradicional.
+
+![Dispersión de piezas según ADI y CV², con las líneas de corte de Syntetos y Boylan; casi todos los puntos están a la derecha del corte de ADI, en las zonas intermitente e irregular.](reports/figures/v1_clasificacion.png)
+
+**2. Pronóstico.** Barras grises: ventas de cada mes. Línea con puntos: venta promedio esperada
+para los 3 meses siguientes; las bandas sombreadas muestran el rango probable (la más clara
+cubre casi todos los escenarios). Línea cobre: el stock recomendado; queda sobre el pronóstico
+porque debe cubrir lo que se venda mientras llega el pedido del proveedor y los meses de ventas
+grandes.
+
+![Ventas mensuales de una pieza como barras grises, pronóstico plano con bandas sombreadas para los 3 meses siguientes y una línea horizontal cobre con el nivel de stock recomendado.](reports/figures/v2_pronostico.png)
+
+**3. Política de inventario.** Cada punto resume todo el catálogo para una meta de servicio. Más
+a la derecha, más servicio (fill rate: de cada 100 unidades pedidas, cuántas se entregan al
+momento); más abajo, menos costo anual. Lo mejor está abajo a la derecha. En la prueba con
+ventas reales, la curva cobre (PartsPlanner) queda a la derecha y más abajo que la gris (método
+tradicional), y la gris no alcanza esos niveles de servicio aunque se le pida una meta más alta.
+
+![Dos curvas de costo anual frente a fill rate en demanda real: la curva gris del método tradicional termina antes; la curva cobre de PartsPlanner llega a fill rates más altos con menor costo.](reports/figures/v3_frontera.png)
+
+**4. Stock simulado.** Una película de 24 meses de una pieza, con la misma demanda para las dos
+reglas. La línea baja con cada venta y sube cuando llega un pedido; las cruces en cero son
+ventas perdidas. Una buena regla casi nunca toca cero sin guardar stock de más.
+
+![Dos líneas escalonadas de stock en bodega durante 24 meses: la cobre de PartsPlanner se mantiene más alta; la gris del método tradicional llega a cero varias veces, con cruces que marcan ventas perdidas.](reports/figures/v4_stock.png)
 
 ## Datos y licencia
 

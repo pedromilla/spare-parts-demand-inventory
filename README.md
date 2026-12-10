@@ -16,6 +16,18 @@
 - **Decision:** replace the normal safety stock with the simulated policy: more inventory (+59.3% in value) where a stockout costs more than holding, and no stock on 347 parts (emergency supply). The forecasting method is not the lever: the policy does not depend on it and the methods tie.
 <!-- results:tldr:end -->
 
+## In plain words
+
+<!-- results:plain:start -->
+**The problem.** A parts distributor or a workshop handles thousands of spare parts that sell a few times a year. Keep too few and the customer waits while the vehicle or machine stands still; keep too many and money sits on the shelf. In the data used here (2,674 car parts), a part sold nothing at all in 75.9% of the months.
+
+**The usual method** sets a safety stock assuming monthly sales follow a bell curve (the normal distribution). That works for products that sell every month, not for parts that sell nothing for months and then several at once: some parts end up short and others overstocked.
+
+**What PartsPlanner does.** For each part it simulates many possible months from that part's own sales history and the supplier's delivery time, and picks the cheapest ordering rule that meets the service target (for example, serving 95% of what customers ask for straight from the shelf). The answer is a concrete rule per part: when to order and up to how much.
+
+**Result on real sales.** The rules were set with data up to 2000-12 and tested on what actually sold from 2001-01 to 2002-03: out of every 100 units customers asked for, PartsPlanner would have served 89 straight away and the usual method 80, at a 7.3% lower annual cost (holding stock plus lost sales). In exchange it holds more stock (+59.3% in value), placed where running out costs the most. Quantities sold are real; costs are synthetic assumptions.
+<!-- results:plain:end -->
+
 ## Live demo
 
 - **App (Streamlit Community Cloud):** https://partsplanner.streamlit.app/
@@ -28,6 +40,54 @@ CSV in long format, `sku_id, period (YYYY-MM), qty` (up to 300 parts and 13–12
 processed in memory for your session and never stored. Unit cost, criticality, lead time and
 MOQ for uploaded parts are assumptions you set in the app. The interface is in Spanish.
 Deployment steps (in Spanish): [`docs/deploy.md`](docs/deploy.md).
+
+### Using the demo (5 minutes, no expertise needed)
+
+The interface is in Spanish; these steps use its labels.
+
+1. **Open the app** and read the «Guía rápida» (quick guide) at the top: the problem, why the
+   approach pays off and the key words (fill rate, stockout, lead time).
+2. **1. Datos (data):** keep the Car Parts sample or upload your CSV.
+3. **2. Clasificación (classification):** optionally drag the mouse over the chart to lasso a
+   group of parts; the rest of the app then works on those parts only.
+4. **3. Pronóstico (forecast):** pick a part; the copper line is the stock it should hold.
+5. **4. Política de inventario (stock policy):** move the service-target slider and switch to
+   «Demanda real» (real demand) to see the test on real sales.
+6. **5. Descarga (download):** get each part's ordering rule as a CSV.
+
+Every chart in the app has a fold-out guide, «Cómo leer y usar este gráfico» (how to read and
+use this chart).
+
+### Reading each chart
+
+**1. Demand classification.** Each dot is a part. Further right, it sells less often (ADI: average
+months between sales); higher up, the quantity varies more from one sale to the next (CV²). The
+dashed lines split four types: smooth (bottom left, the easiest to plan), erratic, intermittent
+and lumpy (top right, the hardest). Almost every part sits on the right: sporadic sales, exactly
+where the usual method fails.
+
+![Scatter of parts by ADI and CV² with the Syntetos-Boylan cut-off lines; almost all dots lie right of the ADI cut-off, in the intermittent and lumpy zones.](reports/figures/v1_clasificacion.png)
+
+**2. Forecast.** Grey bars: sales each month. Dotted line: expected average sales for the next 3
+months; the shaded bands show the likely range (the lightest covers almost every scenario).
+Copper line: the recommended stock level; it sits above the forecast because stock must cover
+what sells while the supplier's order is on its way, and the months with large sales.
+
+![Monthly sales of one part as grey bars, a flat forecast with shaded bands for the next 3 months and a horizontal copper line at the recommended stock level.](reports/figures/v2_pronostico.png)
+
+**3. Stock policy.** Each dot sums up the whole catalogue for one service target. Further right,
+more service (fill rate: out of 100 units asked for, how many are served on the spot); lower,
+less annual cost. Bottom right is best. On real sales, the copper curve (PartsPlanner) lies to
+the right of and below the grey one (usual method), and the grey one cannot reach those service
+levels even when asked for a higher target.
+
+![Two curves of annual cost against fill rate on real demand: the grey curve of the usual method stops earlier; the copper curve of PartsPlanner reaches higher fill rates at lower cost.](reports/figures/v3_frontera.png)
+
+**4. Simulated stock.** A 24-month film of one part, with the same demand for both rules. The line
+drops with each sale and jumps when an order arrives; crosses at zero are lost sales. A good rule
+rarely hits zero without holding too much.
+
+![Two step lines of stock on hand over 24 months: PartsPlanner's copper line stays higher; the usual method's grey line hits zero several times, with crosses marking lost sales.](reports/figures/v4_stock.png)
 
 ## Data and license
 
