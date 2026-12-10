@@ -7,7 +7,7 @@ Pasos manuales una vez que el repositorio está en GitHub. La app nunca entrena:
 
 1. Entra a <https://share.streamlit.io> con la cuenta de GitHub dueña del repositorio.
 2. **Create app** → **Deploy a public app from GitHub**:
-   - Repository: `[GITHUB_USER]/spare-parts-demand-inventory`, branch `main`.
+   - Repository: `pedromilla/spare-parts-demand-inventory`, branch `main`.
    - Main file path: `app/streamlit_app.py`.
    - App URL: un subdominio corto, por ejemplo `partsplanner`.
    - **Advanced settings** → Python **3.12**. No se necesitan secretos.
@@ -23,10 +23,10 @@ despierta con la siguiente; la copia estática de abajo es el respaldo.
 
 1. En el repositorio: **Settings** → **Pages** → **Build and deployment** → Source:
    **GitHub Actions**. Con `gh`:
-   `gh api -X POST repos/[GITHUB_USER]/spare-parts-demand-inventory/pages -f build_type=workflow`.
+   `gh api -X POST repos/pedromilla/spare-parts-demand-inventory/pages -f build_type=workflow`.
 2. **Actions** → **Pages (static stlite demo)** → **Run workflow**. También corre solo en cada push
    a `main` que toque la app, el paquete o `data/app/`.
-3. Abre `https://[GITHUB_USER].github.io/spare-parts-demand-inventory/`. La primera carga descarga
+3. Abre `https://pedromilla.github.io/spare-parts-demand-inventory/`. La primera carga descarga
    Python al navegador (Pyodide) y tarda unos segundos más que la app en vivo.
 
 Para probar la copia en local: `make stlite`, luego `python -m http.server 8502 -d build/stlite`

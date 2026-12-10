@@ -1,6 +1,6 @@
 # PartsPlanner — stock policy for spare parts that sell rarely
 
-[![CI](https://github.com/[GITHUB_USER]/spare-parts-demand-inventory/actions/workflows/ci.yml/badge.svg)](https://github.com/[GITHUB_USER]/spare-parts-demand-inventory/actions/workflows/ci.yml)
+[![CI](https://github.com/pedromilla/spare-parts-demand-inventory/actions/workflows/ci.yml/badge.svg)](https://github.com/pedromilla/spare-parts-demand-inventory/actions/workflows/ci.yml)
 ![Python 3.11 | 3.12](https://img.shields.io/badge/python-3.11%20%7C%203.12-0E5A5C)
 ![License: MIT](https://img.shields.io/badge/license-MIT-A4521B)
 
@@ -18,9 +18,9 @@
 
 ## Live demo
 
-- **App (Streamlit Community Cloud):** [DEMO_URL_P03]
+- **App (Streamlit Community Cloud):** https://partsplanner.streamlit.app/
 - **Static backup (GitHub Pages, Python running in your browser with stlite):**
-  https://[GITHUB_USER].github.io/spare-parts-demand-inventory/ (the first load downloads
+  https://pedromilla.github.io/spare-parts-demand-inventory/ (the first load downloads
   Python into the browser and can take about 20 seconds).
 
 Both read precomputed results from `data/app/` and never train. You can also upload your own
@@ -148,4 +148,4 @@ pipeline extras.
 
 ---
 
-Code under the [MIT License](LICENSE) © [NOMBRE_APELLIDO]. Data keeps its original license.
+Code under the [MIT License](LICENSE) © Pedro Milla. Data keeps its original license.
