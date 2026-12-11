@@ -43,17 +43,20 @@ despliegue: [`docs/deploy.md`](docs/deploy.md).
 
 ### Cómo usar la demo (5 minutos, sin ser experto)
 
-1. **Abre la app** y lee la «Guía rápida» de arriba: el problema, por qué conviene y las palabras
-   clave (fill rate, quiebre, lead time).
+1. **Abre la app** y despliega la «Guía rápida» de arriba: el problema, por qué conviene y las
+   palabras clave (fill rate, quiebre, lead time).
 2. **Datos:** deja la muestra de Car Parts o sube tu CSV.
 3. **Clasificación:** si quieres, arrastra el mouse sobre el gráfico para encerrar un grupo de
    piezas; el resto de la app trabaja solo con ellas.
 4. **Pronóstico:** elige una pieza; la línea cobre es el stock que se recomienda tener.
 5. **Política de inventario:** mueve el deslizador de la meta de servicio y cambia a «Demanda
    real» para ver la prueba con ventas reales.
-6. **Descarga:** baja en CSV la regla de pedido de cada pieza.
+6. **Stock simulado:** mira las dos reglas frente a la misma demanda durante 24 meses; mueve
+   «Simulación» para otra historia posible.
+7. **Descarga:** baja en CSV la regla de pedido de cada pieza.
 
-Cada gráfico de la app tiene una guía desplegable, «Cómo leer y usar este gráfico».
+Cada sección empieza con su conclusión en una frase. Junto a cada gráfico, «Cómo leerlo» lo
+resume en tres puntos y «Más detalle» lo explica completo.
 
 ### Cómo leer cada gráfico
 

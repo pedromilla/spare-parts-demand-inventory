@@ -45,7 +45,7 @@ Deployment steps (in Spanish): [`docs/deploy.md`](docs/deploy.md).
 
 The interface is in Spanish; these steps use its labels.
 
-1. **Open the app** and read the «Guía rápida» (quick guide) at the top: the problem, why the
+1. **Open the app** and open the «Guía rápida» (quick guide) at the top: the problem, why the
    approach pays off and the key words (fill rate, stockout, lead time).
 2. **1. Datos (data):** keep the Car Parts sample or upload your CSV.
 3. **2. Clasificación (classification):** optionally drag the mouse over the chart to lasso a
@@ -53,10 +53,12 @@ The interface is in Spanish; these steps use its labels.
 4. **3. Pronóstico (forecast):** pick a part; the copper line is the stock it should hold.
 5. **4. Política de inventario (stock policy):** move the service-target slider and switch to
    «Demanda real» (real demand) to see the test on real sales.
-6. **5. Descarga (download):** get each part's ordering rule as a CSV.
+6. **5. Stock simulado (simulated stock):** watch both rules face the same demand for 24
+   months; move «Simulación» for another draw.
+7. **6. Descarga (download):** get each part's ordering rule as a CSV.
 
-Every chart in the app has a fold-out guide, «Cómo leer y usar este gráfico» (how to read and
-use this chart).
+Each section opens with its conclusion in one sentence. Next to each chart, «Cómo leerlo» (how
+to read it) sums it up in three points and «Más detalle» (more detail) explains it in full.
 
 ### Reading each chart
 

@@ -61,3 +61,14 @@ def test_build_keeps_the_panel_theme_and_its_fonts(tmp_path) -> None:
     for face in config["theme.fontFaces"]:
         mounted = face["url"].removeprefix("app/")
         assert mounted in files and (out / mounted).is_file(), face["url"]
+
+
+def test_download_check_is_answered_in_the_browser(tmp_path) -> None:
+    """Streamlit's render-time check of download links cannot reach stlite's server; the page
+    answers it so the console stays clean (the download itself is not routed through fetch)."""
+    html = (_build_module().build(tmp_path / "site") / "index.html").read_text(encoding="utf-8")
+    shim, mount = (
+        html.index('url.startsWith("https://stlite.invalid/media/")'),
+        html.index("mount("),
+    )
+    assert shim < mount

@@ -129,13 +129,14 @@ HOW_TO = """**Cómo usarla, en 4 pasos** (unos 5 minutos):
    stock tener, cuándo volver a pedir y cuánto cuesta frente al método tradicional.
 4. **Descarga.** Baja una tabla con la regla de pedido de cada pieza.
 
-Cada gráfico tiene bajo su título una guía **«Cómo leer y usar este gráfico»**.
+Cada sección empieza con su conclusión en una frase, que cambia con los controles. Junto al
+gráfico, **«Cómo leerlo»** lo resume en tres puntos y **«Más detalle»** lo explica completo.
 
 **En todos los gráficos:** pasa el mouse sobre un punto, una barra o una línea para ver su valor
 exacto; arrastra el mouse sobre el gráfico para acercar una zona (en la Clasificación, arrastrar
 selecciona piezas) y haz doble clic para volver a la vista completa; haz clic en un nombre de la
-leyenda para ocultarlo o mostrarlo (doble clic para dejar solo ese). Bajo cada gráfico,
-**«Datos del gráfico (tabla)»** muestra las cifras."""
+leyenda para ocultarlo o mostrarlo (doble clic para dejar solo ese). La pestaña **«Tabla»**
+junto a cada gráfico muestra las cifras."""
 
 GLOSSARY = """- **Fill rate (nivel de servicio):** de cada 100 unidades que piden los clientes,
   cuántas se entregan al momento desde bodega.
@@ -173,7 +174,7 @@ el valor) para que quepan piezas muy distintas.
 
 **Cómo usarlo.** Pasa el mouse sobre un punto para ver la pieza. Para elegir un grupo,
 arrastra el mouse sobre el gráfico y dibuja un lazo alrededor de los puntos (si prefieres una
-caja, elige su ícono arriba a la derecha del gráfico): el resumen bajo el gráfico cuenta las
+caja, elige su ícono arriba a la derecha del gráfico): la frase bajo el título cuenta las
 piezas elegidas, y el selector del Pronóstico y la Descarga se limitan a ellas. Para borrar la
 selección, haz doble clic sobre el gráfico. Un clic en un tipo de la leyenda lo oculta."""
 
@@ -241,8 +242,8 @@ como una película: las dos reglas enfrentan exactamente la misma demanda.
   perdidas.
 
 **Cómo leerlo.** Una buena regla casi nunca toca cero sin guardar stock de más. Compara cuántas
-cruces tiene cada color y el resumen de abajo: unidades perdidas, stock promedio y número de
-pedidos.
+cruces tiene cada color y la frase bajo el título: unidades perdidas, stock promedio y número
+de pedidos.
 
 **Cómo usarlo.** El deslizador **«Simulación»** genera otra historia posible de ventas y plazos
 de entrega: muévelo para comprobar que el resultado no depende de un caso afortunado. Para ver
@@ -252,3 +253,32 @@ DOWNLOAD = (
     "**Para qué sirve.** Una fila por pieza con su regla de pedido, lista para llevarla a una "
     "planilla o al sistema de compras."
 )
+
+# Three bullets per section, shown next to its chart under «Cómo leerlo».
+TIPS = {
+    "data": [
+        "Car Parts: ventas mensuales reales de repuestos de autos de baja rotación.",
+        "Costo, criticidad, lead time y pedido mínimo son supuestos sintéticos.",
+        "Puedes subir tu CSV: se procesa en memoria y nunca se guarda.",
+    ],
+    "classification": [
+        "Cada punto es una pieza; más a la derecha, se vende más rara vez.",
+        "Más arriba, más cambia la cantidad cuando se vende.",
+        "Dibuja un lazo sobre los puntos para trabajar solo con esas piezas.",
+    ],
+    "forecast": [
+        "Barras grises: ventas de cada mes; línea: pronóstico de los 3 siguientes.",
+        "Bandas: lo que puede pasar; más ancha, más incertidumbre.",
+        "Línea cobre: el stock que recomienda la app para esta pieza.",
+    ],
+    "policy": [
+        "Cada punto resume todo el catálogo con una meta de servicio.",
+        "Abajo a la derecha es mejor: más servicio por menos costo.",
+        "«Demanda real» es la prueba honesta: úsala para juzgar la ventaja.",
+    ],
+    "trajectory": [
+        "Cobre: stock con la regla optimizada; gris: con el método tradicional.",
+        "Las dos reglas enfrentan exactamente la misma demanda.",
+        "Cruces en cero: ventas perdidas por falta de stock.",
+    ],
+}

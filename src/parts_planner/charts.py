@@ -86,9 +86,9 @@ def classification_figure(skus: pd.DataFrame, webgl: bool = True) -> go.Figure:
     fig.add_hline(y=CV2_CUT, line_dash="dash", line_color=PALETTE["text_muted"])
     corners = (
         (1.1, 5.0, "erratic"),
-        (1.1, 0.012, "smooth"),
+        (1.1, 0.025, "smooth"),
         (40.0, 5.0, "lumpy"),
-        (40.0, 0.012, "intermittent"),
+        (40.0, 0.025, "intermittent"),
     )
     for x, y, cls in corners:
         _quadrant(fig, x, y, CLASS_LABEL[cls])
@@ -96,19 +96,18 @@ def classification_figure(skus: pd.DataFrame, webgl: bool = True) -> go.Figure:
     fig.update_layout(
         title=f"Clases Syntetos-Boylan: la mayoría de las piezas se vende rara vez (ADI ≥ {adi})",
         xaxis={
-            "title": "ADI: meses promedio entre demandas (escala log)",
+            "title": "ADI: meses entre ventas (log)",
             "type": "log",
-            "tickvals": [1, ADI_CUT, 2, 5, 10, 20, 50],
-            "ticktext": ["1", adi, "2", "5", "10", "20", "50"],
+            "tickvals": [ADI_CUT, 3, 5, 10, 20, 50],  # spaced enough for a phone-wide chart
+            "ticktext": [adi, "3", "5", "10", "20", "50"],
         },
         yaxis={
-            "title": "CV² del tamaño de la demanda (escala log)",
+            "title": "CV² de la cantidad (log)",
             "type": "log",
             "tickvals": [CV2_FLOOR, 0.1, CV2_CUT, 1, 5],
             "ticktext": ["0", "0,1", cv2, "1", "5"],
         },
         dragmode="lasso",
-        legend={"title": "Clase (piezas)"},
         height=460,
     )
     return _finish(fig)
@@ -120,7 +119,7 @@ def _quadrant(fig: go.Figure, x: float, y: float, text: str) -> None:
         y=np.log10(y),
         text=text,
         showarrow=False,
-        font={"color": PALETTE["text_muted"], "size": 15},
+        font={"color": PALETTE["text_muted"], "size": 14},
     )
 
 
@@ -274,6 +273,7 @@ def trajectory_figure(frames: list[pd.DataFrame], months: int) -> go.Figure:
                 y=np.zeros(len(lost)),
                 mode="markers",
                 marker={"symbol": "x", "size": 12, "color": color},
+                cliponaxis=False,  # the crosses sit on the zero line: draw them whole
                 name=f"{name}: venta perdida",
                 text=[f"{v:g} unidades perdidas" for v in lost["lost"]],
             )
