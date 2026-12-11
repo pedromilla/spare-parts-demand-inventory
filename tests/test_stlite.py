@@ -49,3 +49,15 @@ def test_build_writes_index_and_every_mounted_file(tmp_path) -> None:
     for path in files:
         assert (out / path).is_file(), path
     assert '"plotly==' in html
+
+
+def test_build_keeps_the_panel_theme_and_its_fonts(tmp_path) -> None:
+    out = _build_module().build(tmp_path / "site")
+    html = (out / "index.html").read_text(encoding="utf-8")
+    config = json.loads(re.search(r"streamlitConfig: (\{.*?\n\})", html, re.S).group(1))
+    assert config["theme.sidebar.backgroundColor"] == "#0E3B3D"
+    assert config["server.enableStaticServing"] is True
+    files = json.loads(re.search(r"await load\((\{.*?\})\);", html, re.S).group(1))
+    for face in config["theme.fontFaces"]:
+        mounted = face["url"].removeprefix("app/")
+        assert mounted in files and (out / mounted).is_file(), face["url"]

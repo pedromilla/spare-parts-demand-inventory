@@ -1,9 +1,9 @@
 """Build the static stlite version of the app into build/stlite/ (for GitHub Pages).
 
-Copies the app script, the light package modules it imports and the sample bundle next to
-an index.html generated from app/stlite/index.html. Python runs in the browser with Pyodide,
-so statsforecast, scipy and pandera are not needed: the app only imports modules that use
-numpy, pandas and plotly.
+Copies the app script, the light package modules it imports, the sample bundle and the theme
+fonts next to an index.html generated from app/stlite/index.html. Python runs in the browser
+with Pyodide, so statsforecast, scipy and pandera are not needed: the app only imports modules
+that use numpy, pandas and plotly.
 """
 
 from __future__ import annotations
@@ -47,12 +47,22 @@ def app_modules(app: Path = ROOT / "app" / "streamlit_app.py") -> list[str]:
     return sorted(seen)
 
 
-def theme() -> dict[str, str]:
+def _flatten(table: dict, prefix: str = "") -> dict[str, object]:
+    """Nested TOML tables as dotted keys (theme.sidebar.backgroundColor); arrays stay values."""
+    flat: dict[str, object] = {}
+    for key, value in table.items():
+        name = f"{prefix}{key}"
+        if isinstance(value, dict):
+            flat |= _flatten(value, name + ".")
+        else:
+            flat[name] = value
+    return flat
+
+
+def theme() -> dict[str, object]:
     """Streamlit settings from .streamlit/config.toml, flattened as section.key."""
     cfg = tomllib.loads((ROOT / ".streamlit" / "config.toml").read_text(encoding="utf-8"))
-    flat = {
-        f"{section}.{key}": value for section, keys in cfg.items() for key, value in keys.items()
-    }
+    flat = _flatten(cfg)
     flat.pop("browser.gatherUsageStats", None)
     flat["client.toolbarMode"] = "viewer"
     return flat
@@ -74,6 +84,9 @@ def build(out: Path = OUT) -> Path:
     for path in sorted((ROOT / "data" / "app").iterdir()):
         if path.is_file() and not path.name.startswith("."):
             files[f"data/{path.name}"] = path
+    # Theme fonts: stlite's in-browser server answers app/static/* from the mounted static/.
+    for path in sorted((ROOT / "app" / "static").iterdir()):
+        files[f"static/{path.name}"] = path
     for target, source in files.items():
         (out / target).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, out / target)
