@@ -6,7 +6,7 @@
 
 *[English version](README.md)*
 
-![Demo animada: la app ubica 2.674 repuestos en el gráfico de clases de demanda ADI–CV², muestra un fan chart del pronóstico con el punto de reorden, mueve el deslizador de fill rate sobre la frontera de costo y reproduce una trayectoria simulada de stock.](reports/figures/demo.gif)
+![Demo animada: la app ubica los repuestos en el gráfico de clases de demanda ADI–CV², muestra un fan chart del pronóstico con el nivel de stock recomendado, mueve el deslizador de fill rate sobre la frontera de costo y reproduce una trayectoria simulada de stock.](reports/figures/demo.gif)
 
 ## Resumen
 

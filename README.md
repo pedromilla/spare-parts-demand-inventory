@@ -6,7 +6,7 @@
 
 *[Versión en español](README.es.md)*
 
-![Animated demo: the app plots 2,674 car parts on the ADI–CV² demand-class chart, shows a forecast fan chart with the reorder point, moves the fill-rate slider along the cost frontier and plays a simulated stock path.](reports/figures/demo.gif)
+![Animated demo: the app plots the car parts on the ADI–CV² demand-class chart, shows a forecast fan chart with the recommended stock level, moves the fill-rate slider along the cost frontier and plays a simulated stock path.](reports/figures/demo.gif)
 
 ## TL;DR
 
